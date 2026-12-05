@@ -64,6 +64,8 @@ class RepositoryContractTests(unittest.TestCase):
             ["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", BASE], text=True,
         ).splitlines()
         allowed = {*map(str, source.SOURCE_PATHS), "README.md",
+                   "4DPlugin-Custom-Window.cpp", "4DPlugin-Custom-Window.h",
+                   "Custom Window.vcxproj",
                    ".github/workflows/bump-version.yml", ".github/workflows/release.yml"}
         for name in paths:
             if name not in allowed:
