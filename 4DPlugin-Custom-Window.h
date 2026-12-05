@@ -13,8 +13,10 @@
 
 #include "4DPluginAPI.h"
 
+#if VERSIONMAC
 #import <objc/runtime.h>
 #import <AppKit/AppKit.h>
+#endif /* VERSIONMAC */
 
 #pragma mark -
 

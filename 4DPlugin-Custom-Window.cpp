@@ -10,6 +10,10 @@
 
 #include "4DPlugin-Custom-Window.h"
 
+#if VERSIONWIN
+#include <windows.h>
+#endif /* VERSIONWIN */
+
 #pragma mark -
 
 void PluginMain(PA_long32 selector, PA_PluginParameters params) {
@@ -41,6 +45,7 @@ void PluginMain(PA_long32 selector, PA_PluginParameters params) {
 
 #pragma mark -
 
+#if VERSIONMAC
 void SET_WINDOW_TRANSPARENT(PA_PluginParameters params) {
     
     //https://www.cocoawithlove.com/2008/12/drawing-custom-window-on-mac-os-x.html
@@ -57,7 +62,15 @@ void SET_WINDOW_TRANSPARENT(PA_PluginParameters params) {
     }
     
 }
+#elif VERSIONWIN
 
+void SET_WINDOW_TRANSPARENT(PA_PluginParameters params) {
+    
+}
+
+#endif /* VERSIONMAC */
+
+#if VERSIONMAC
 void SET_WINDOW_ALPHA(PA_PluginParameters params) {
     
     PA_long32 arg1 = PA_GetLongParameter(params, 1);
@@ -79,7 +92,35 @@ void SET_WINDOW_ALPHA(PA_PluginParameters params) {
     }
 
 }
+#elif VERSIONWIN
 
+void SET_WINDOW_ALPHA(PA_PluginParameters params) {
+    
+    PA_long32 arg1 = PA_GetLongParameter(params, 1);
+    double arg2 = PA_GetDoubleParameter(params, 2);
+    
+    const double alpha = arg2 <= 1 ? arg2 >= 0 ? arg2 : 0 : 1;
+    const BYTE alphaByte = (BYTE)(alpha * 255.0 + 0.5);
+    
+    HWND window = reinterpret_cast<HWND>(PA_GetWindowPtr(reinterpret_cast<PA_WindowRef>(arg1)));
+    
+    if(window) {
+        
+        LONG_PTR exStyle = GetWindowLongPtrW(window, GWL_EXSTYLE);
+        
+        if(!(exStyle & WS_EX_LAYERED)) {
+            SetWindowLongPtrW(window, GWL_EXSTYLE, exStyle | WS_EX_LAYERED);
+        }
+        
+        SetLayeredWindowAttributes(window, 0, alphaByte, LWA_ALPHA);
+        
+    }
+
+}
+
+#endif /* VERSIONMAC */
+
+#if VERSIONMAC
 void Get_window_alpha(PA_PluginParameters params) {
     
     PA_long32 arg1 = PA_GetLongParameter(params, 1);
@@ -94,6 +135,35 @@ void Get_window_alpha(PA_PluginParameters params) {
 
     PA_ReturnDouble(params, alpha);
 }
+#elif VERSIONWIN
+
+void Get_window_alpha(PA_PluginParameters params) {
+    
+    PA_long32 arg1 = PA_GetLongParameter(params, 1);
+    
+    HWND window = reinterpret_cast<HWND>(PA_GetWindowPtr(reinterpret_cast<PA_WindowRef>(arg1)));
+    
+    double alpha = 0.0;
+    
+    if(window) {
+        
+        BYTE alphaByte = 255;
+        DWORD flags = 0;
+        
+        if((GetWindowLongPtrW(window, GWL_EXSTYLE) & WS_EX_LAYERED)
+           && GetLayeredWindowAttributes(window, NULL, &alphaByte, &flags)
+           && (flags & LWA_ALPHA)) {
+            alpha = alphaByte / 255.0;
+        } else {
+            alpha = 1.0;
+        }
+        
+    }
+
+    PA_ReturnDouble(params, alpha);
+}
+
+#endif /* VERSIONMAC */
 
 
 

@@ -1,11 +1,11 @@
 ![version](https://img.shields.io/badge/version-16%2B-8331AE)
-![platform](https://img.shields.io/static/v1?label=platform&message=mac-intel%20|%20mac-arm&color=blue)
+![platform](https://img.shields.io/static/v1?label=platform&message=mac-intel%20|%20mac-arm%20|%20win-x86%20|%20win-x64&color=blue)
 [![license](https://img.shields.io/github/license/miyako/4d-plugin-custom-window)](LICENSE)
 ![downloads](https://img.shields.io/github/downloads/miyako/4d-plugin-custom-window/total)
 
 # 4d-plugin-custom-window
 
-Custom Window lets you make a 4D form window transparent and fade its opacity in and out, by driving Cocoa's `NSWindow` directly on macOS. There is no Windows implementation — every command resolves the window through `NSWindow`/`AppKit` and only compiles under `VERSIONMAC`.
+Custom Window lets you make a 4D form window transparent and fade its opacity in and out, by driving Cocoa's `NSWindow` directly on macOS. On Windows, `SET WINDOW ALPHA` and `Get window alpha` are implemented with a layered window (`WS_EX_LAYERED` + `SetLayeredWindowAttributes`); the `duration` parameter is ignored there and the opacity change is applied immediately. `SET WINDOW TRANSPARENT` is a no-op on Windows.
 
 | Command | Returns | Purpose |
 |---|---|---|
@@ -13,7 +13,7 @@ Custom Window lets you make a 4D form window transparent and fade its opacity in
 | [`SET WINDOW ALPHA`](#set-window-alpha) | — | Animates a window's overall opacity to a target value. |
 | [`Get window alpha`](#get-window-alpha) | Real | Reads a window's current opacity. |
 
-**Platforms:** macOS (Intel and Apple Silicon) only. No Windows support.
+**Platforms:** macOS (Intel and Apple Silicon); Windows (x86 and x64) for `SET WINDOW ALPHA` and `Get window alpha` only — `SET WINDOW TRANSPARENT` remains macOS-only.
 
 ## Maintainer workflows
 
@@ -238,7 +238,7 @@ End if
 - **`Get window alpha` returns `0` and you expected a real value:** this is indistinguishable from an invalid window reference in the command's own return value; verify separately that the window is still open.
 - **Animating `SET WINDOW ALPHA` from a preemptive process/thread:** don't — the command is documented as not thread-safe. Drive it from your method's normal (non-preemptive) execution.
 - **Building against 4D v17 or earlier:** move `manifest.json` into the plugin's `Contents` folder, or 4D won't pick up the command declarations.
-- **Windows builds:** there is nothing to troubleshoot — these commands have no Windows implementation and won't compile/link on that platform.
+- **Windows builds:** `SET WINDOW ALPHA` and `Get window alpha` work via layered windows; `SET WINDOW TRANSPARENT` is a silent no-op and no fade animation is performed on that platform.
 
 ---
 
